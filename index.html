@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AITS Attendance Portal</title>
+
+<style>
+body { margin: 0; font-family: Arial, sans-serif; }
+
+.header {
+    background: #0a1f44;
+    color: white;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.header img { height: 90px; }
+
+.header-text { text-align: center; }
+
+.sidebar {
+    width: 220px;
+    background: #1f4aa8;
+    height: 100vh;
+    float: left;
+    padding-top: 20px;
+}
+
+.sidebar button {
+    width: 85%;
+    margin: 10px;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.sidebar button:hover { background: #ddd; }
+
+.content {
+    margin-left: 220px;
+    padding: 40px;
+    text-align: center;
+}
+
+.box {
+    width: 320px;
+    margin: 15px auto;
+    padding: 12px;
+    border: 2px solid #1f4aa8;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.box:hover { background: #e6ecff; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #000;
+    padding: 6px;
+    font-size: 14px;
+}
+
+/* Attendance Button Additions */
+.attendance-btn{
+    transition:0.2s;
+}
+
+.attendance-btn:hover{
+    transform:scale(1.15);
+}
+
+.selected-present{
+    background:darkgreen !important;
+}
+
+.selected-absent{
+    background:darkred !important;
+}
+</style>
+
+<script>
+// ---------- FACULTY LOGIN CREDENTIALS ----------
+let facultyUsers = [
+  { username: "sujatha", password: "1234" },
+  { username: "ramu", password: "9849" },
+  { username: "yasodha", password: "1234" },
+  { username: "mallikarjuna", password: "1234" }
+];
+
+// ---------- HOME ----------
+function showHome(){
+document.getElementById("content-area").innerHTML=`
+<h2>Welcome to AITS Attendance Portal</h2>
+<p>Select an option from the left menu.</p>`;
+}
+
+// ---------- ATTENDANCE (SHOW LOGIN FIRST) ----------
+function showAttendance(){
+  document.getElementById("content-area").innerHTML=`
+    <h2>Faculty Login</h2>
+    <input type="text" id="faculty-username" placeholder="Username" style="padding:8px; width:200px; margin:5px;"><br>
+    <input type="password" id="faculty-password" placeholder="Password" style="padding:8px; width:200px; margin:5px;"><br>
+    <button class="box" onclick="checkLogin()" style="width:220px;">Login</button>
+  `;
+}
+
+// ---------- LOGIN VALIDATION ----------
+function checkLogin() {
+  let user = document.getElementById("faculty-username").value;
+  let pass = document.getElementById("faculty-password").value;
+
+  let valid = facultyUsers.find(f => f.username === user && f.password === pass);
+
+  if (valid) {
+    showCollege(); // show College menu if correct
+  } else {
+    alert("Invalid username or password!");
+  }
+}
+
+// ---------- COURSES ----------
+function showCollege(){
+document.getElementById("content-area").innerHTML=`
+<h2>Select Course</h2>
+<div class="box" onclick="showBranches('B-TECH')">B-TECH</div>
+<div class="box" onclick="showBranches('M-TECH')">M-TECH</div>
+<div class="box" onclick="showBranches('MBA')">MBA</div>
+<div class="box" onclick="showBranches('MCA')">MCA</div>
+<br>
+<div class="box" onclick="showAttendance()">⬅ Back</div>`;
+}
+
+// ---------- BRANCHES ----------
+function showBranches(course){
+let html=`<h2>${course} - Select Branch</h2>`;
+
+if(course==="B-TECH"){
+["CSE","CSD","CIC","CSIT","AIML","AIDS","ECE","EEE","MECHANICAL","CIVIL"]
+.forEach(b=>html+=`<div class="box" onclick="showYears('${course}','${b}',4)">${b}</div>`);
+}
+if(course==="M-TECH"){
+["CSE","DECS","PS","PEED","SE"].forEach(b=>html+=`<div class="box" onclick="showYears('${course}','${b}',2)">${b}</div>`);
+}
+if(course==="MBA"){
+["Master Of Bussiness Administration"].forEach(b=>html+=`<div class="box" onclick="showYears('${course}','${b}',2)">${b}</div>`);
+}
+if(course==="MCA"){
+["Master Of Computer Application"].forEach(b=>html+=`<div class="box" onclick="showYears('${course}','${b}',3)">${b}</div>`);
+}
+
+html+=`<br><div class="box" onclick="showCollege()">⬅ Back</div>`;
+document.getElementById("content-area").innerHTML=html;
+}
+
+// ---------- YEARS ----------
+function showYears(course,branch,totalYears){
+let html=`<h2>${course} - ${branch}</h2>`;
+for(let i=1;i<=totalYears;i++){
+html+=`<div class="box" onclick="showBatch('${course}','${branch}',${i},${totalYears})">${i} Year</div>`;
+}
+html+=`<br><div class="box" onclick="showBranches('${course}')">⬅ Back</div>`;
+document.getElementById("content-area").innerHTML=html;
+}
+
+// ---------- SEMESTERS ----------
+function showBatch(course,branch,year,totalYears){
+document.getElementById("content-area").innerHTML=`
+<h2>${course} - ${branch}</h2>
+<h3>${year} Year</h3>
+
+<div class="box" onclick="showSections('${course}','${branch}','${year}-1',${year},${totalYears})">${year}-1 Semester</div>
+<div class="box" onclick="showSections('${course}','${branch}','${year}-2',${year},${totalYears})">${year}-2 Semester</div>
+
+<br>
+<div class="box" onclick="showYears('${course}','${branch}',${totalYears})">⬅ Back</div>`;
+}
+
+// ---------- SECTIONS ----------
+function showSections(course,branch,semester,year,totalYears){
+    let html=`<h2>${course} - ${branch}</h2>
+    <h3>${year} Year - ${semester} Semester</h3>`;
+
+    // Section A
+    if(course==='B-TECH' && branch==='CSD' && semester==='2-2'){
+        html+=`<div class="box" onclick="showCSDTimetable()">Section A</div>`;
+    } else {
+        html+=`<div class="box" onclick="alert('Timetable not available')">Section A</div>`;
+    }
+
+    // Other sections
+    html+=`
+    <div class="box" onclick="alert('Timetable not available')">Section B</div>
+    <div class="box" onclick="alert('Timetable not available')">Section C</div>
+    <div class="box" onclick="alert('Timetable not available')">Section D</div>
+    <div class="box" onclick="alert('Timetable not available')">Section E</div>
+
+    <br>
+    <div class="box" onclick="showBatch('${course}','${branch}',${year},${totalYears})">⬅ Back</div>
+    `;
+
+    document.getElementById("content-area").innerHTML=html;
+}
+
+// ---------- CSD TIMETABLE ----------
+
+
+// ---------- CSD TIMETABLE ----------
+function showCSDTimetable(){
+document.getElementById("content-area").innerHTML=`
+<h2>B-TECH CSD – 2-2 – Section A</h2>
+<h3>Class Teacher: Mrs. Sujatha</h3>
+
+<table>
+<tr>
+<th>Day</th>
+<th>9:30-10:20</th>
+<th>10:20-11:10</th>
+<th>11:10-12:00</th>
+<th>12:00-12:50</th>
+<th>12:50-1:50</th>
+<th>1:50-2:40</th>
+<th>2:40-3:30</th>
+<th>3:30-4:20</th>
+</tr>
+
+<tr>
+<td>Mon</td>
+<td onclick="openAttendance('DE','Mr. Ramu','9:30','10:20')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha','10:20','11:10')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('OT','Dr.Balaji','11:10','12:00')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','12:00','12:50')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td rowspan="6" style="font-weight:bold; background:#f2f2f2;">
+LUNCH BREAK
+</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha','1:50','2:40')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha','2:40','3:30')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DE','Mr. Ramu','3:30','4:20')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+</tr>
+
+<tr>
+<td>Tue</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha','9:30','10:20')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('DE','Mr.Ramu','10:20','11:10')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi','11:10','12:00')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','12:00','12:50')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td colspan="3" onclick="openAttendance('EDA LAB','Mr.Bala Murali','12:50','3:30')" style="cursor:pointer;">
+EDA LAB<br>Mr.Bala Murali
+</td></tr>
+
+<tr>
+<td>Wed</td>
+<td onclick="openAttendance('OT','Dr.Balaji','9:30','10:20')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha','10:20','11:10')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DE','Mr. Ramu','11:10','12:00')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','12:00','12:50')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td onclick="openAttendance('OT','Dr.Balaji','12:50','1:50')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi','1:50','2:40')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha','2:40','3:30')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+</tr>
+
+<tr>
+<td>Thu</td>
+<td onclick="openAttendance('OT','Dr.Balaji','9:30','10:20')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha','10:20','11:10')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha','11:10','12:00')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','12:00','12:50')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td colspan="3" onclick="openAttendance('DE LAB','Mr.Ramu','12:50','3:30')" style="cursor:pointer;">
+DE LAB<br>Mr.Ramu
+</td></tr>
+
+<tr>
+<td>Fri</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi','9:30','10:20')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('DE','Mr. Ramu','10:20','11:10')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','11:10','12:00')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha','12:00','12:50')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','12:50','1:50')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td onclick="openAttendance('DE','Mr. Ramu','1:50','2:40')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi','2:40','3:30')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+</tr>
+
+<tr>
+<td>Sat</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha','9:30','10:20')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td colspan="3" onclick="openAttendance('DBMS LAB','Mrs.Sujatha','10:20','12:00')" style="cursor:pointer;">
+DBMS LAB<br>Mrs.Sujatha
+
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi','12:00','12:50')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('OT','Dr.Balaji','12:50','1:40')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha','1:40','2:30')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+</tr>
+
+</table>
+
+<br>
+<div class="box" onclick="showSections('B-TECH','CSD','2-2',2,4)">⬅ Back</div>
+`;
+}
+
+// function showCSDTimetable(){
+document.getElementById("content-area").innerHTML=`
+<h2>B-TECH CSD – 2-2 – Section A</h2>
+<h3>Class Teacher: Mrs. Sujatha</h3>
+
+<table>
+<tr>
+<th>Day</th>
+<th>9:30-10:20</th>
+<th>10:20-11:10</th>
+<th>11:10-12:00</th>
+<th>12:00-12:50</th>
+<th>12:50-1:50</th>
+<th>1:50-2:40</th>
+<th>2:40-3:30</th>
+<th>3:30-4:20</th>
+</tr>
+
+<tr>
+<td>Mon</td>
+<td onclick="openAttendance('DE','Mr. Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('OT','Dr.Balaji')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td rowspan="6" style="font-weight:bold; background:#f2f2f2;">
+LUNCH BREAK
+</td><td onclick="openAttendance('DLCO','Mrs.Munikantha')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DE','Mr. Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+</tr>
+
+<tr>
+<td>Tue</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('DE','Mr.Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td colspan="3" onclick="openAttendance('EDA LAB','Mr.Bala Murali')" style="cursor:pointer;">
+EDA LAB<br>Mr.Bala Murali
+</td></tr>
+
+<tr>
+<td>wed</td>
+<td onclick="openAttendance('OT','Dr.Balaji')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('DE','Mr. Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+
+<td onclick="openAttendance('OT','Dr.Balaji')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+</tr>
+
+<tr>
+<td>thu</td>
+<td onclick="openAttendance('OT','Dr.Balaji')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+
+<td colspan="3" onclick="openAttendance('DE LAB','Mr.Ramu')" style="cursor:pointer;">
+DE LAB<br>Mr.Ramu
+</td></tr>
+
+<tr>
+<td>fri</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('DE','Mr. Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td onclick="openAttendance('SMDS','Mrs.Yasodha')" style="cursor:pointer;">SMDS<br>Mrs.Yasodha</td>
+
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+<td onclick="openAttendance('DE','Mr. Ramu')" style="cursor:pointer;">DE<br>Mr.Ramu</td>
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+</tr>
+
+<tr>
+<td>sat</td>
+<td onclick="openAttendance('DLCO','Mrs.Munikantha')" style="cursor:pointer;">DLCO<br>Mrs.Munikantha</td>
+<td colspan="3" onclick="openAttendance('DBMS LAB','Mrs.Sujatha')" style="cursor:pointer;">
+DBMS LAB<br>Mrs.Sujatha
+
+<td onclick="openAttendance('DTI','Mrs.Venkatlakshmi')" style="cursor:pointer;">DTI<br>Mrs.Venkatlakshmi</td>
+<td onclick="openAttendance('OT','Dr.Balaji')" style="cursor:pointer;">OT<br>Dr.Balaji</td>
+<td onclick="openAttendance('DBMS','Mrs.Sujatha')" style="cursor:pointer;">DBMS<br>Mrs.Sujatha</td>
+</tr>
+
+</table>
+
+<br>
+<div class="box" onclick="showSections('B-TECH','CSD','2-2',2,4)">⬅ Back</div>
+`;
+// ---------- ATTENDANCE FEATURE ----------
+function openAttendance(subject,faculty,start,end){
+
+let students=[
+{name:"Mallikarjuna",roll:"24AK1A3259"},
+{name:"Ganesh",roll:"24AK1A3227"},
+{name:"Kaisar",roll:"24AK1A3264"},
+{name:"Jaswanth",roll:"24AK1A3238"},
+{name:"Hari Krishna",roll:"24AK1A3267"}
+];
+
+let html=`
+<h2>Subject : ${subject}</h2>
+<h3>Faculty : ${faculty}</h3>
+
+<h3> Time : ${start}- ${end}</h3>
+
+
+<table>
+<tr>
+<th>Student Name</th>
+<th>Roll Number</th>
+<th>Status</th>
+</tr>
+`;
+
+students.forEach(s=>{
+html+=`
+<tr>
+<td>${s.name}</td>
+<td>${s.roll}</td>
+<td>
+<button class="attendance-btn"
+style="background:green;color:white;border:none;padding:6px 12px;margin-right:6px;cursor:pointer;"
+onclick="markAttendance(this,'present')">Present</button>
+
+<button class="attendance-btn"
+style="background:red;color:white;border:none;padding:6px 12px;cursor:pointer;"
+onclick="markAttendance(this,'absent')">Absent</button>
+</td>
+</tr>`;
+});
+
+html+=`</table>
+<br>
+<div class="box" onclick="showCSDTimetable()">⬅ Back</div>
+`;
+
+document.getElementById("content-area").innerHTML=html;
+}
+
+// ---------- MARK ATTENDANCE ----------
+function markAttendance(button,type){
+let row = button.parentElement;
+let buttons = row.querySelectorAll("button");
+
+buttons.forEach(btn=>{
+btn.classList.remove("selected-present");
+btn.classList.remove("selected-absent");
+});
+
+if(type==="present"){
+button.classList.add("selected-present");
+}else{
+button.classList.add("selected-absent");
+}
+}
+</script>
+
+</head>
+<body>
+
+<div class="header">
+<img src="logo.jpeg" alt="AITS Logo">
+<div class="header-text">
+<h1>WELCOME TO ANNAMACHARYA INSTITUTE OF TECHNOLOGY & SCIENCES :: TIRUPATI</h1>
+<h3>Attendance Portal</h3>
+</div>
+</div>
+
+<div class="sidebar">
+<button onclick="showHome()">HOME</button>
+<button onclick="showAttendance()">ATTENDANCE</button>
+<button>STUDENTS</button>
+<button>FACULTY</button>
+<button>EVENTS</button>
+<button>CONTACTS</button>
+</div>
+
+<div class="content" id="content-area">
+<h2>Welcome to AITS Attendance Portal</h2>
+<p>Select an option from the left menu.</p>
+</div>
+
+</body>
+</html>
